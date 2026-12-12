@@ -16,19 +16,24 @@ export function createFinnHubServer() {
     {
       description: "Get stock symbols",
       inputSchema: z.object({
-        exchange: z.string().describe("exchange code"),
-        securityType: z.string().describe("security type"),
-        mic: z.string().describe("MIC code"),
-        currency: z.string().describe("currency"),
+        exchange: z.string().describe("exchange code").default('US'),
+        securityType: z.string().describe("security type").optional(),
+        mic: z.string().describe("MIC code").optional(),
+        currency: z.string().describe("currency").default('USD'),
       }),
     },
     async ({ exchange, securityType, mic, currency }) => {
-      const url = `%FINNHUB_API_BASE/stock/symbol`;
+      const url = `${FINNHUB_API_BASE}/stock/symbol`;
+      console.error(process.env)
       const headers = {
         "X-Finnhub-Token": FINNHUB_API_TOKEN,
         "Content-Type": "application/json",
       };
-      const response = await makeAPIRequest(url, headers, { exchange, securityType, mic, currency })
+      const params = new URLSearchParams({ exchange, currency });
+      if(securityType) params.set("securityType", securityType)
+      if(mic) params.set("mic", mic)
+
+      const response = await makeAPIRequest(`${url}?${params}`, headers)
 
       if (!response) {
         return {
