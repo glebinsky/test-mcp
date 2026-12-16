@@ -18,13 +18,36 @@ export function createFinnHubServer() {
       inputSchema: z.object({
         exchange: z.string().describe("exchange code").default('US'),
         securityType: z.string().describe("security type").optional(),
-        mic: z.string().describe("MIC code").optional(),
+        mic: z.enum([
+          "XNYS",   // NYSE
+          "XNAS",   // Nasdaq
+          "XNGS",   // Nasdaq GS
+          "XASE",   // NYSE American
+          "BATS",   // Cboe BZX
+          "ARCX",   // Cboe ARCA
+          "IEXG",   // IEX
+          "XNMS",   // NYSE MarketSite
+          "XNCM",   // NYSE Chicago
+          "OTCM",   // OTC Markets (Pink)
+          "OOTC",   // OTC (Pink Current)
+        ]).describe("MIC code").default("XNYS"),
         currency: z.string().describe("currency").default('USD'),
       }),
+      outputSchema: z.array(z.object({
+        currency: z.string(),
+        description: z.string(),
+        displaySymbol: z.string(),
+        figi: z.string(),
+        isin: z.string(),
+        mic: z.string(),
+        shareClassFIGI: z.string(),
+        symbol: z.string(),
+        symbol2: z.string(),
+        type: z.string(),
+      })),
     },
     async ({ exchange, securityType, mic, currency }) => {
       const url = `${FINNHUB_API_BASE}/stock/symbol`;
-      console.error(process.env)
       const headers = {
         "X-Finnhub-Token": FINNHUB_API_TOKEN,
         "Content-Type": "application/json",
@@ -50,9 +73,10 @@ export function createFinnHubServer() {
         content: [
           {
             type: "text",
-            text: "stock symbols"
+            text: JSON.stringify(response),
           }
         ],
+        structuredContent: response,
         isError: false
       };
     }
