@@ -1,5 +1,5 @@
 {
-  "name": "js",
+  "name": "finnhub",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -12,7 +12,7 @@
   "keywords": [],
   "type": "module",
   "bin": {
-    "build": "./build/index.js"
+    "finnhub": "./build/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
@@ -23,5 +23,9 @@
     "@modelcontextprotocol/inspector": "^2.19.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@modelcontextprotocol/inspector@2.19.0": true,
+    "fsevents@2.3.3": true
   }
 }
