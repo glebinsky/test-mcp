@@ -1,5 +1,5 @@
 {
-  "extends": "@tsconfig/node26/tsconfig.json",
+  "extends": "./node_modules/@tsconfig/node26/tsconfig.json",
   "compilerOptions": {
     "outDir": "./build",
     "rootDir": "./src",

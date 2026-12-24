@@ -1,0 +1,38 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      retries: 5
+    networks:
+      - mcp-network
+
+  finnhub:
+    build: .
+    environment:
+      - MCP_TRANSPORT=${MCP_TRANSPORT}
+      - MCP_HTTP_PORT=${MCP_HTTP_PORT}
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - FINNHUB_API_TOKEN=${FINNHUB_API_TOKEN}
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+volumes:
+  redis_data:
+
+networks:
+  mcp-network:

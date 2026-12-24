@@ -10,7 +10,7 @@ export const micCodes = [
   "XNCM",   // NYSE Chicago
   "OTCM",   // OTC Markets (Pink)
   "OOTC",   // OTC (Pink Current)
-];
+] as const;
 
 export const currencyCodes = [
   "AED", // UAE dirham
@@ -176,4 +176,4 @@ export const currencyCodes = [
   "ZAR", // South African rand
   "ZMW", // Zambian kwacha
   "ZWG", // Zimbabwean dollar
-];
+] as const;

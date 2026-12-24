@@ -3,7 +3,11 @@ import { Redis } from "ioredis";
 let redis: Redis<'legacy'> | null = null;
 export function getRedisInstance(): Redis<'legacy'> {
   if (redis) return redis;
-  redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
+  redis = new Redis({
+    host: process.env.REDIS_HOST || "localhost",
+    port: parseInt(process.env.REDIS_PORT || "6379"),
+    password: process.env.REDIS_PASSWORD || undefined,
+
     // Fail queued commands after 1 retry (~100 ms) instead of default 20 (~10 s)
     maxRetriesPerRequest: 1,
 
@@ -20,7 +24,7 @@ export function getRedisInstance(): Redis<'legacy'> {
     // Keep the connection alive
     keepAlive: 10000,
   });
-  redis.on("error", () => {});
+  redis.on("error", (err) => console.error("Redis error:", err.message));
   return redis;
 }
 
@@ -55,7 +59,7 @@ export async function makeAPIRequest<T>(url: string, headers: object, body?: obj
   }
 }
 
-type ValuesResponse = {
+type SecurityTypeResponse = {
   values?: string[];
   error?: string;
   warning?: string;
@@ -82,7 +86,7 @@ export async function fetchSecurityTypes(): Promise<string[]> {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     }
 
-    const { values, error, warning }= await res.json() as ValuesResponse ;
+    const { values, error, warning }= await res.json() as SecurityTypeResponse;
 
     if (error) throw new Error(error);
     if (warning) throw new Error(warning);
@@ -113,14 +117,17 @@ type StructuredContent = {
 }
 
 export function returnStructuredContent(data: object | string): StructuredContent {
+  let structuredContent: object;
+
+  if (typeof data === 'object') {
+    structuredContent = data;
+  } else {
+    structuredContent = JSON.parse(data);
+  }
+
   return {
-    content: [
-      {
-        type: "text",
-        text: typeof data === 'string' ? data : JSON.stringify(data),
-      }
-    ],
-    structuredContent: typeof data === 'object' ? data: JSON.parse(data),
-    isError: false
+    content: [{ type: "text", text: typeof data === 'string' ? data : JSON.stringify(data) }],
+    structuredContent,
+    isError: false,
   };
 }

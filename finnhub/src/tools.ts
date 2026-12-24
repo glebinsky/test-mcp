@@ -12,19 +12,31 @@ import { micCodes, currencyCodes } from './constants.js';
 const FINNHUB_API_TOKEN = process.env.FINNHUB_API_TOKEN;
 const FINNHUB_API_BASE = "https://finnhub.io/api/v1";
 
-export async function createFinnHubServer() {
-  const server = new McpServer({
-    name: "FinnHub",
-    version: "1.0.0"
-  });
+interface StockSymbol {
+  currency: string;
+  description: string;
+  displaySymbol: string;
+  figi: string;
+  isin: string;
+  mic: string;
+  shareClassFIGI: string;
+  symbol: string;
+  symbol2: string;
+  type: string;
+}
 
+export async function buildTools(server: McpServer) {
+  const securityTypes = await fetchSecurityTypes();
   server.registerTool(
     "get_stock_symbols",
     {
       description: "Get stock symbols",
       inputSchema: z.object({
         exchange: z.string().describe("exchange code").default('US'),
-        securityType: z.enum(await fetchSecurityTypes()).describe("security type").optional(),
+        securityType: (securityTypes.length > 0
+          ? z.enum(securityTypes as [string, ...string[]])
+          : z.string()
+        ).describe("security type").optional(),
         mic: z.enum(micCodes).describe("MIC code").default("XNYS"),
         currency: z.enum(currencyCodes).describe("currency").default("USD"),
       }),
@@ -63,7 +75,7 @@ export async function createFinnHubServer() {
       if(securityType) params.set("securityType", securityType)
       if(mic) params.set("mic", mic)
 
-      const response: object | null = await makeAPIRequest(`${url}?${params}`, headers)
+      const response: StockSymbol[] | null = await makeAPIRequest(`${url}?${params}`, headers)
 
       if (!response) {
         console.error("get_stock_symbols no response")
