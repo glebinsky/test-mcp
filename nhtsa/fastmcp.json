@@ -1,0 +1,7 @@
+{
+  "source": { "path": "src/server.py", "entrypoint": "mcp" },
+  "deployment": {
+    "env": { "DATA_GOV_API_TOKEN": "${DATA_GOV_API_TOKEN}" },
+    "cwd": "."
+  }
+}
