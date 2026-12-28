@@ -12,4 +12,4 @@ mcp.tool(decode_vin_batch)
 mcp.tool(get_models)
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport="http", host="0.0.0.0", port=8000)

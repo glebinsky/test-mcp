@@ -14,7 +14,7 @@ services:
       - mcp-network
 
   finnhub:
-    build: .
+    build: ./finnhub
     environment:
       - MCP_TRANSPORT=${MCP_TRANSPORT}
       - MCP_HTTP_PORT=${MCP_HTTP_PORT}
@@ -27,6 +27,16 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  nhtsa:
+    build: ./nhtsa
+    environment:
+      - DATA_GOV_API_TOKEN=${DATA_GOV_API_TOKEN}
+    ports:
+      - "8001:8000"
     restart: unless-stopped
     networks:
       - mcp-network
