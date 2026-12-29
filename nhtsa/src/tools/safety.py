@@ -4,6 +4,7 @@ import requests
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 
+from cache import cached
 from tools.vpic import decode_vin
 
 SAFETY_URL = "https://api.nhtsa.gov"
@@ -20,12 +21,14 @@ def register_safety_tools(mcp: FastMCP):
     r.raise_for_status()
     return r.json().get("results", [])
 
+  @cached(ttl=3600)
   @mcp.tool
   def get_recalls(make: str, model: str, model_year: str) -> list[dict]:
     return _get(
       "recalls/recallsByVehicle", make=make, model=model, modelYear=model_year
     )
 
+  @cached(ttl=3600)
   @mcp.tool
   def get_complaints(make: str, model: str, model_year: str) -> list[dict]:
     return _get(
@@ -35,19 +38,23 @@ def register_safety_tools(mcp: FastMCP):
       modelYear=model_year,
     )
 
+  @cached(ttl=86400)
   @mcp.tool
   def get_5star_rating(make: str, model: str, model_year: str) -> list[dict]:
     return _get("cars/vehicle", make=make, model=model, modelYear=model_year)
 
+  @cached(ttl=86400)
   @mcp.tool
   def list_model_years(issue_type: str = "r") -> list[dict]:
     """r=recalls, c=complaints, b=both"""
     return _get("products/vehicle/modelYears", issueType=issue_type)
 
+  @cached(ttl=86400)
   @mcp.tool
   def list_makes(model_year: str, issue_type: str = "r") -> list[dict]:
     return _get("products/vehicle/makes", modelYear=model_year, issueType=issue_type)
 
+  @cached(ttl=86400)
   @mcp.tool
   def list_models(make: str, model_year: str, issue_type: str = "r") -> list[dict]:
     return _get(
@@ -57,6 +64,7 @@ def register_safety_tools(mcp: FastMCP):
       issueType=issue_type,
     )
 
+  @cached(ttl=3600)
   # --- Full pipeline: VIN → decode → recalls + complaints ---
   @mcp.tool
   def full_report(vin: str) -> dict:
@@ -78,7 +86,7 @@ def register_safety_tools(mcp: FastMCP):
       },
       "recalls": [
         {
-          "campaign": r["CampaignNumber"],
+          "campaign": r["NHTSACampaignNumber"],
           "summary": r["Component"],
           "date": r["ReportReceivedDate"],
         }

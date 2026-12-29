@@ -29,7 +29,7 @@ export function getRedisInstance(): Redis<'legacy'> {
 }
 
 export function cacheKey(toolName: string, args?: Record<string, unknown>) {
-  let key = `mcp:${toolName}`;
+  let key = `finnhub:${toolName}`;
   if (args) {
     const serialized = JSON.stringify(args);
     const hash = serialized.length > 200

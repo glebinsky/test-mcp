@@ -1,8 +1,11 @@
 import requests
 
+from cache import cached
+
 VPIC_URL = "https://vpic.nhtsa.dot.gov/api/vehicles"
 
 
+@cached(ttl=86400)
 def decode_vin(vin: str, model_year: str | None = None) -> dict:
   """Flat decode — returns a single dict of values."""
   url = f"{VPIC_URL}/DecodeVinValues/{vin}"
@@ -14,6 +17,7 @@ def decode_vin(vin: str, model_year: str | None = None) -> dict:
   return r.json()["Results"][0]
 
 
+@cached(ttl=86400)
 def decode_vin_batch(vins: list[str]) -> list[dict]:
   """Batch decode up to 50 VINs in one call."""
   if len(vins) > 50:
@@ -25,6 +29,7 @@ def decode_vin_batch(vins: list[str]) -> list[dict]:
   return r.json()["Results"]
 
 
+@cached(ttl=86400)
 def get_models(make: str) -> list[dict]:
   """Get all models for a make."""
   url = f"{VPIC_URL}/GetModelsForMake/{make}"
