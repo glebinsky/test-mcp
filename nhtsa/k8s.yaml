@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nhtsa
+  namespace: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nhtsa
+  template:
+    metadata:
+      labels:
+        app: nhtsa
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: nhtsa
+          image: test-mcp_nhtsa:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: mcp-config
+            - secretRef:
+                name: mcp-secrets
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nhtsa
+  namespace: mcp
+spec:
+  selector:
+    app: nhtsa
+  ports:
+    - port: 8001
+      targetPort: 8000
+  type: ClusterIP
